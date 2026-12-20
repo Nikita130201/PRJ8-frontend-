@@ -1,0 +1,374 @@
+@use '../../styles/variables' as *;
+
+.calculator {
+  .landing & {
+    margin-top: 72px;
+  }
+  .heading__label {
+    text-align: center;
+    margin-bottom: 9px;
+  }
+  &__panel {
+    max-width: 1144px;
+    margin: auto;
+    padding: 32px;
+    border-radius: 24px;
+    background: $theme-black;
+    color: $gray-400;
+    font: 500 12px/15px $font-mono;
+    letter-spacing: 0.55px;
+  }
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  &__brand {
+    color: white;
+    b {
+      display: inline-grid;
+      place-items: center;
+      width: 25px;
+      height: 26px;
+      margin-right: 10px;
+      background: $primary-500;
+      border-radius: 6px;
+      font: 500 14px/18px $font-mono;
+    }
+    span:last-child {
+      padding: 4px 9px;
+      color: $primary-200;
+      background: $primary-900;
+      border: 1px solid $primary-700;
+      border-radius: 20px;
+    }
+  }
+  h2 {
+    font: 700 42px/46px $font-main;
+    color: white;
+    letter-spacing: 0;
+    padding: 8px 0;
+  }
+  p {
+    font: 400 18px/27px $font-main;
+    letter-spacing: 0;
+  }
+  &__body {
+    display: grid;
+    grid-template-columns: minmax(0, 632fr) minmax(0, 424fr);
+    gap: 24px;
+    margin: 26px 0;
+  }
+  button,
+  &__period,
+  &__terms > span,
+  &__forecast {
+    background: #101627;
+    border: 1px solid #262f47;
+    border-radius: 10px;
+  }
+  button {
+    font: inherit;
+    letter-spacing: inherit;
+    color: $gray-300;
+    padding: 0;
+    &:hover:not(:disabled) {
+      border-color: $primary-400;
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+  &__models,
+  &__channels {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, 1fr);
+    margin: 10px 0 20px;
+  }
+  &__models {
+    button {
+      padding: 15px 16px;
+      border-radius: 14px;
+      color: $gray-400;
+    }
+    strong {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+      margin-bottom: 8px;
+    }
+    strong:after {
+      content: '';
+      box-sizing: border-box;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid $gray-700;
+    }
+    .calculator__row span {
+      color: $primary-200;
+    }
+    button[aria-pressed='true'] {
+      border-color: $primary-500;
+      background: $primary-900;
+      strong:after {
+        background: radial-gradient(white 2.5px, $primary-500 3px);
+        border-color: $primary-200;
+      }
+      .calculator__row span {
+        color: $success-400;
+      }
+    }
+  }
+  &__models strong,
+  &__channels button,
+  &__terms strong {
+    font: 700 16px/22px $font-main;
+    letter-spacing: 0;
+  }
+  &__channels {
+    gap: 10px;
+    grid-template-columns: repeat(4, 1fr);
+    button {
+      min-height: 44px;
+    }
+    button[aria-pressed='true'] {
+      color: white;
+      background: $primary-500;
+      border-color: $primary-500;
+    }
+  }
+  &__period {
+    padding: 16px 20px;
+    border-radius: 16px;
+  }
+  &__counter {
+    display: flex;
+    gap: 6px;
+    text-align: center;
+    button,
+    b {
+      letter-spacing: 0;
+    }
+    button,
+    span {
+      border-radius: 8px;
+      line-height: 32px;
+    }
+    button {
+      width: 34px;
+      background: #12192a;
+      color: white;
+      font-size: 19px;
+    }
+    span {
+      width: 84px;
+      background: $primary-900;
+      border: 1px solid $primary-700;
+    }
+    b {
+      color: white;
+      font-size: 16px;
+      font-weight: 500;
+      vertical-align: bottom;
+    }
+  }
+  &__slider {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 32px;
+    margin: 10px 0 0;
+    cursor: pointer;
+    background: linear-gradient(to right, $primary-400 var(--progress), $gray-800 var(--progress))
+      center / calc(100% - 20px) 6px no-repeat;
+    @mixin thumb {
+      box-sizing: border-box;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      background: $primary-500;
+      border: 1px solid white;
+      border-radius: 50%;
+    }
+    &::-webkit-slider-thumb {
+      @include thumb;
+    }
+    &::-moz-range-thumb {
+      @include thumb;
+    }
+  }
+  &__presets {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    span {
+      margin-right: auto;
+    }
+    button {
+      background: #12192a;
+      border-radius: 8px;
+      width: 66px;
+      height: 29px;
+    }
+    button:nth-last-child(-n + 2) {
+      width: 74px;
+    }
+    button[aria-pressed='true'] {
+      color: white;
+      border-color: $primary-700;
+    }
+  }
+  &__forecast {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px 22px 27px;
+    background: #12192a;
+    border-radius: 18px;
+    > .calculator__row {
+      color: $primary-200;
+      span {
+        color: $primary-300;
+      }
+    }
+  }
+  &__daily,
+  &__total strong {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  &__daily {
+    color: white;
+    font: 500 46px/58px $font-mono;
+    letter-spacing: 0;
+    margin-top: 4px;
+    small {
+      font: 400 16px/24px $font-main;
+      color: $gray-400;
+    }
+  }
+  &__total {
+    padding: 14px 16px;
+    border: 1px solid #167153;
+    border-radius: 14px;
+    background: #0e2425;
+    color: $success-400;
+    strong {
+      font: 500 36px/45px $font-mono;
+      letter-spacing: 0;
+      margin: 6px 0;
+    }
+    > span {
+      color: $gray-400;
+    }
+    b {
+      color: white;
+      font-weight: 500;
+    }
+  }
+  &__terms {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    > span {
+      padding: 12px;
+    }
+    strong {
+      display: block;
+      margin-top: 4px;
+      color: white;
+    }
+  }
+  &__note {
+    display: block;
+    font: 500 14px/20px $font-main;
+    letter-spacing: 0;
+  }
+  @media (max-width: 1150px) {
+    &__body {
+      grid-template-columns: 1fr 350px;
+      gap: 16px;
+    }
+    &__panel {
+      padding: 20px;
+    }
+    &__models button {
+      padding-inline: 10px;
+    }
+    &__forecast {
+      padding-inline: 16px;
+    }
+  }
+  @media (max-width: $breakpoint-tablet) {
+    &__body {
+      grid-template-columns: 1fr;
+    }
+    &__forecast {
+      padding: 20px;
+    }
+  }
+  @media (max-width: $breakpoint-mobile) {
+    &__panel {
+      padding: 18px 12px;
+    }
+    h2 {
+      font-size: 30px;
+      line-height: 34px;
+      margin-top: 8px;
+    }
+    p {
+      font-size: 16px;
+      line-height: 22px;
+    }
+    &__models {
+      grid-template-columns: 1fr;
+    }
+    &__channels {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    &__period,
+    &__forecast {
+      padding: 14px 10px;
+    }
+    &__period > .calculator__row:first-child {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    &__presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      span {
+        grid-column: 1/-1;
+      }
+      button:nth-child(n) {
+        width: 100%;
+        font-size: 11px;
+        letter-spacing: 0;
+        min-height: 34px;
+      }
+    }
+    &__terms > span {
+      padding: 8px;
+    }
+    &__terms strong {
+      font-size: 14px;
+    }
+    &__daily {
+      font-size: 38px;
+    }
+    &__total {
+      padding-inline: 10px;
+      strong {
+        font-size: 32px;
+      }
+    }
+  }
+}

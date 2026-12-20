@@ -1,27 +1,48 @@
-import Header from './components/Header/Header.jsx';
-import Hero from './components/Hero/Hero.jsx';
-import Security from './components/Security/Security.jsx';
-import Economy from './components/Economy/Economy.jsx';
-import Equipment from './components/Equipment/Equipment.jsx';
-import Infrastructure from './components/Infrastructure/Infrastructure.jsx';
-import GeoMap from './components/GeoMap/GeoMap.jsx';
-import Footer from './components/Footer/Footer.jsx';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Header, Hero, Process, Models, Information, Footer } from './components/Landing/Landing';
+import Application from './components/Application/Application';
+import Calculator from './components/Calculator/Calculator';
 
-function App() {
+const GeoMap = lazy(() => import('./components/GeoMap/GeoMap'));
+
+// Keep old links to the country map working outside the main layout.
+function LinkedMap() {
+  const [visible, setVisible] = useState(window.location.hash === '#map');
+  const container = useRef(null);
+  useEffect(() => {
+    const update = () => setVisible(window.location.hash === '#map');
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
+  useEffect(() => {
+    if (visible) container.current?.scrollIntoView();
+  }, [visible]);
   return (
-    <div className="page">
+    visible && (
+      <div ref={container} className="landing__map">
+        <Suspense fallback="Загрузка карты…">
+          <GeoMap />
+        </Suspense>
+      </div>
+    )
+  );
+}
+
+export default function App() {
+  const [model, setModel] = useState(0);
+  return (
+    <div className="landing" id="top">
       <Header />
-      <main>
+      <main className="landing__wrap">
         <Hero />
-        <Security />
-        <Economy />
-        <Equipment />
-        <Infrastructure />
-        <GeoMap />
+        <Process />
+        <Models select={setModel} />
+        <Calculator model={model} select={setModel} />
+        <Information />
+        <Application model={model} select={setModel} />
       </main>
+      <LinkedMap />
       <Footer />
     </div>
   );
 }
-
-export default App;
