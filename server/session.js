@@ -14,6 +14,7 @@ export function createSessionHandler(key, secure = true) {
     const reply = (data, status = 200) => Response.json(data, { status, headers });
 
     if (request.method === 'GET') {
+      const statusOnly = new URL(request.url).searchParams.has('status');
       const match = request.headers
         .get('cookie')
         ?.match(/(?:^|;\s*)vider_demo=(\d+)\.([a-f0-9]{64})(?:;|$)/);
@@ -22,8 +23,9 @@ export function createSessionHandler(key, secure = true) {
         Number(match[1]) <= Date.now() ||
         !timingSafeEqual(Buffer.from(match[2]), Buffer.from(sign(match[1])))
       ) {
-        return reply(null, 401);
+        return reply(null, statusOnly ? 200 : 401);
       }
+      if (statusOnly) return reply({ expires: Number(match[1]) });
       return reply({ partner: demoPartner, expires: Number(match[1]) });
     }
     if (!['POST', 'DELETE'].includes(request.method)) return reply(null, 405);

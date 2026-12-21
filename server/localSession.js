@@ -6,7 +6,7 @@ export function localSession(server) {
   server.middlewares.use('/.netlify/functions/session', async (req, res, next) => {
     try {
       const response = await session(
-        new Request('http://localhost/', {
+        new Request(new URL(req.url, 'http://localhost/'), {
           method: req.method,
           headers: req.headers,
           body: req.method === 'POST' ? req : undefined,
