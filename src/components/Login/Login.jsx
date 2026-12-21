@@ -196,6 +196,11 @@ export function DashboardAccess({ children }) {
   async function logout() {
     try {
       await session('DELETE');
+      try {
+        sessionStorage.removeItem('vider-demo-v1');
+      } catch {
+        // Storage may be disabled.
+      }
       window.location.replace('/');
     } catch {
       setError('Не удалось выйти. Попробуйте ещё раз.');
@@ -215,7 +220,7 @@ export function DashboardAccess({ children }) {
   return (
     <>
       {error && <p role="alert">{error}</p>}
-      {children(current.partner, logout)}
+      {children(current.partner, logout, current.expires)}
     </>
   );
 }

@@ -15,7 +15,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     {Dashboard ? (
       <React.Suspense fallback="Загрузка кабинета…">
         <DashboardAccess>
-          {(partner, onLogout) => <Dashboard partner={partner} onLogout={onLogout} />}
+          {(partner, onLogout, sessionId) => (
+            <Dashboard sessionId={sessionId} partner={partner} onLogout={onLogout} />
+          )}
         </DashboardAccess>
       </React.Suspense>
     ) : (
