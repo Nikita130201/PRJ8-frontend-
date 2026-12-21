@@ -12,9 +12,22 @@
     gap: 12px;
     margin-top: 20px;
     button[aria-expanded] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       border: 1px solid $primary-700;
       padding: 10px 18px;
       color: $primary-100;
+    }
+  }
+  &__chevron {
+    flex: none;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 180ms ease;
+    }
+    [aria-expanded='true'] & {
+      transform: rotate(180deg);
     }
   }
   &__history {

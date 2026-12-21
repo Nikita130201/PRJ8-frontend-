@@ -199,7 +199,23 @@ export default function Finance({ ledger, today, append }) {
             aria-controls="history"
             onClick={() => setHistory(!history)}
           >
-            История баланса {history ? '⌃' : '⌄'}
+            История баланса
+            <svg
+              className="finance__chevron"
+              width="18"
+              height="18"
+              viewBox="0 0 18 18"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 6.5 9 11.5 14 6.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </button>
         </div>
         {notice && <p role="status">{notice}</p>}
