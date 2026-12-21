@@ -47,12 +47,13 @@
   button:hover {
     color: $primary-300;
   }
-  [aria-current],
+  nav [aria-current='page'],
   button[aria-pressed='true'] {
     background: $primary-500;
     color: white;
   }
   main {
+    container: workspace / inline-size;
     display: grid;
     gap: 24px;
     min-width: 0;
@@ -81,11 +82,6 @@
     border-radius: 24px;
     font-size: 14px;
     padding: 6px 14px;
-  }
-  &__columns {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 24px;
   }
   &__panel {
     padding: 28px;
@@ -128,39 +124,85 @@
     border-radius: 8px;
     font-size: 15px;
   }
+  button.dashboard__primary {
+    background: $primary-500;
+    padding: 11px 18px;
+    color: white;
+    font-weight: 500;
+    &:hover {
+      background: $primary-600;
+    }
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  input,
+  select,
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    background: $gray-900;
+    border: 1px solid $gray-700;
+    color: white;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font: 400 16px/1.4 $font-main;
+    color-scheme: dark;
+  }
+  textarea {
+    resize: vertical;
+  }
+  :focus-visible {
+    outline: 2px solid $primary-300;
+    outline-offset: 2px;
+  }
+  &__modal {
+    width: min(480px, calc(100% - 24px));
+    max-width: none;
+    max-height: 90dvh;
+    padding: clamp(16px, 4vw, 28px);
+    border: 1px solid $primary-700;
+    border-radius: $radius-md;
+    background: #101627;
+    color: white;
+    &::backdrop {
+      background: rgba($theme-black, 0.85);
+      backdrop-filter: blur(8px);
+    }
+    > .dashboard__line {
+      flex-wrap: nowrap;
+    }
+    button[aria-label] {
+      font-size: 26px;
+      padding: 0 6px;
+    }
+    form,
+    label {
+      display: grid;
+      gap: 14px;
+      min-width: 0;
+      grid-template-columns: 100%;
+    }
+    label {
+      gap: 5px;
+      font-size: 15px;
+    }
+    small {
+      display: block;
+      color: $gray-400;
+    }
+    [role='alert'] {
+      color: $error-200;
+    }
+  }
   &__amount {
-    font: 500 38px/1.4 $font-mono;
+    font: 500 clamp(23px, 5vw, 38px)/1.4 $font-mono;
     margin-top: 20px;
     span {
       font-size: 20px;
       color: $success-400;
-    }
-  }
-  &__chart {
-    display: flex;
-    gap: clamp(4px, 1vw, 20px);
-    padding: 0;
-    margin: 20px 0 0;
-    font: 500 13px/1 $font-mono;
-    li {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: end;
-      gap: 9px;
-      height: 210px;
-    }
-    div {
-      width: min(100%, 52px);
-      background: linear-gradient($primary-400, $primary-700);
-      border-radius: 5px 5px 0 0;
-    }
-    li:last-child div {
-      background: linear-gradient($success-400, $success-700);
-    }
-    span:last-child {
-      color: $gray-400;
     }
   }
   @media (max-width: $breakpoint-tablet) {
@@ -205,17 +247,6 @@
     }
     &__panel {
       padding: 16px;
-    }
-    &__columns {
-      grid-template-columns: 100%;
-      gap: 16px;
-    }
-    &__chart {
-      gap: 3px;
-      font-size: 10px;
-    }
-    &__chart li {
-      height: 175px;
     }
     &__row {
       gap: 6px;

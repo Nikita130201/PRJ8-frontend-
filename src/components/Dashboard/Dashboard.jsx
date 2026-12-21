@@ -2,76 +2,14 @@ import { useEffect, useState } from 'react';
 import { sections } from '../../data/dashboard';
 import logo from '../../assets/landing/logo.svg';
 import './Dashboard.scss';
+import Devices from './Devices';
+import Finance from './Finance';
+import Support from './Support';
+import { createLedger, shiftDay } from './ledger';
+import { useDemo, useToday } from './useDemo';
 
 function currentSection() {
   return sections.find(({ id }) => id === window.location.hash.slice(1)) ?? sections[0];
-}
-
-function Equipment({ devices }) {
-  return (
-    <section className="dashboard__panel">
-      <h2>Мои устройства</h2>
-      {devices.map(({ id, channels, online }) => (
-        <div className="dashboard__row" key={id}>
-          <strong>{id}</strong>
-          <span>
-            {channels} {channels === 32 ? 'канала' : 'каналов'}
-          </span>
-          <span className={online ? 'dashboard__online' : ''}>
-            {online ? 'В сети' : 'Не в сети'}
-          </span>
-        </div>
-      ))}
-    </section>
-  );
-}
-
-function Earnings({ entries, showHistory }) {
-  const [period, setPeriod] = useState(7);
-  const recent = entries.slice(-period);
-  const total = recent.reduce((sum, entry) => sum + entry.amount, 0);
-  const peak = Math.max(1, ...recent.map((entry) => entry.amount));
-  return (
-    <section className="dashboard__panel">
-      <div className="dashboard__line">
-        <h2>Начисления</h2>
-        <div className="dashboard__period" role="group" aria-label="Период">
-          {[7, 14].map((days) => (
-            <button key={days} aria-pressed={period === days} onClick={() => setPeriod(days)}>
-              {days} дней
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="dashboard__amount" aria-live="polite">
-        {total} <span>USDT</span>
-      </div>
-      <ol className="dashboard__chart" aria-label="Ежедневные начисления за декабрь в USDT">
-        {recent.map(({ day, amount }) => (
-          <li key={day} aria-label={day + ' декабря, ' + amount + ' USDT'}>
-            <span>{amount}</span>
-            <div style={{ height: (amount / peak) * 78 + '%' }} />
-            <span>{day}</span>
-          </li>
-        ))}
-      </ol>
-      <p>Декабрь 2026</p>
-      {showHistory && (
-        <>
-          <h2>История начислений</h2>
-          {recent
-            .slice()
-            .reverse()
-            .map(({ day, amount }) => (
-              <div className="dashboard__row" key={day}>
-                <span>{day} декабря</span>
-                <strong>+{amount} USDT</strong>
-              </div>
-            ))}
-        </>
-      )}
-    </section>
-  );
 }
 
 function Profile({ partner, settings = false }) {
@@ -95,23 +33,31 @@ function Profile({ partner, settings = false }) {
   );
 }
 
-function Content({ section, partner }) {
-  const { devices, earnings } = partner;
+function Content({ section, partner, sessionId }) {
+  const { demo, append } = useDemo(sessionId);
+  const today = useToday();
+  const devices = partner.devices.map((device) => ({
+    ...device,
+    connected: shiftDay(demo.start, -device.age),
+  }));
+  const ledger = createLedger(devices, demo.start, today, demo.withdrawals);
+  const equipment = (
+    <Devices devices={devices} requests={demo.requests} append={append} today={today} />
+  );
+  const finance = <Finance ledger={ledger} today={today} append={append} />;
   switch (section) {
     case 'overview':
       return (
         <>
-          <Earnings entries={earnings} />
-          <div className="dashboard__columns">
-            <Equipment devices={devices} />
-            <Profile partner={partner} />
-          </div>
+          {finance}
+          {equipment}
+          <Profile partner={partner} />
         </>
       );
     case 'equipment':
-      return <Equipment devices={devices} />;
+      return equipment;
     case 'finance':
-      return <Earnings entries={earnings} showHistory />;
+      return finance;
     case 'documents':
       return (
         <section className="dashboard__panel">
@@ -120,18 +66,13 @@ function Content({ section, partner }) {
         </section>
       );
     case 'support':
-      return (
-        <section className="dashboard__panel">
-          <h2>Связаться с менеджером</h2>
-          <p>Укажите номер партнёра при обращении. Отправка сообщений из демоверсии отключена.</p>
-        </section>
-      );
+      return <Support messages={demo.messages} append={append} />;
     case 'settings':
       return <Profile partner={partner} settings />;
   }
 }
 
-export default function Dashboard({ partner, onLogout }) {
+export default function Dashboard({ partner, onLogout, sessionId }) {
   const [section, setSection] = useState(currentSection);
   useEffect(() => {
     function navigate() {
@@ -175,7 +116,7 @@ export default function Dashboard({ partner, onLogout }) {
             <h1>{section.title}</h1>
             <span className="dashboard__demo">Демо · Тестовые данные</span>
           </div>
-          <Content section={section.id} partner={partner} />
+          <Content key={sessionId} sessionId={sessionId} section={section.id} partner={partner} />
         </main>
       </div>
     </div>
