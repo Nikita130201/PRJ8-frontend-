@@ -21,7 +21,10 @@ function Logo() {
   );
 }
 function Login({ short = false }) {
-  const url = import.meta.env.VITE_LOGIN_URL;
+  const url =
+    import.meta.env.VITE_DASHBOARD_PREVIEW === 'true'
+      ? '/dashboard/'
+      : import.meta.env.VITE_LOGIN_URL || (import.meta.env.DEV ? '/dashboard' : null);
   return (
     <a
       className="action action--outline"

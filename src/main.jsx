@@ -3,8 +3,20 @@ import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import './styles/global.scss';
 
+const Dashboard =
+  (import.meta.env.DEV || import.meta.env.VITE_DASHBOARD_PREVIEW === 'true') &&
+  /^\/dashboard\/?$/.test(window.location.pathname)
+    ? React.lazy(() => import('./components/Dashboard/Dashboard'))
+    : null;
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <App />
-  </React.StrictMode>
+    {Dashboard ? (
+      <React.Suspense fallback="Загрузка кабинета…">
+        <Dashboard />
+      </React.Suspense>
+    ) : (
+      <App />
+    )}
+  </React.StrictMode>,
 );

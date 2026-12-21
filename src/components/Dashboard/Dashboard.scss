@@ -1,0 +1,224 @@
+@use '../../styles/variables' as *;
+
+.dashboard {
+  max-width: 1440px;
+  margin: auto;
+  padding: 0 5% 60px;
+  color: $primary-50;
+  font-size: 17px;
+  header {
+    padding: 24px 0;
+    border-bottom: 1px solid $gray-800;
+  }
+  &__line,
+  &__row,
+  &__brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  &__brand {
+    font-size: 24px;
+    font-weight: 800;
+    img {
+      width: 44px;
+    }
+  }
+  &__layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 48px;
+    margin-top: 40px;
+  }
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-self: start;
+  }
+  nav a {
+    padding: 12px 16px;
+    color: $gray-300;
+    border-radius: 10px;
+  }
+  a:hover,
+  button:hover {
+    color: $primary-300;
+  }
+  [aria-current],
+  button[aria-pressed='true'] {
+    background: $primary-500;
+    color: white;
+  }
+  main {
+    display: grid;
+    gap: 24px;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+  h1 {
+    font-size: 42px;
+  }
+  h2 {
+    font-size: 23px;
+  }
+  p {
+    color: $gray-400;
+    margin: 12px 0;
+    font-size: 16px;
+  }
+  &__demo {
+    color: $primary-200;
+    background: $primary-900;
+    border: 1px solid $primary-700;
+    border-radius: 24px;
+    font-size: 14px;
+    padding: 6px 14px;
+  }
+  &__columns {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 24px;
+  }
+  &__panel {
+    padding: 28px;
+    background: #101627;
+    border: 1px solid $gray-800;
+    border-radius: $radius-md;
+    min-width: 0;
+  }
+  &__panel a {
+    display: inline-block;
+    margin-top: 20px;
+    color: $primary-300;
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+  &__row {
+    padding: 16px 0;
+    border-bottom: 1px solid $gray-800;
+    color: $gray-300;
+    strong {
+      color: white;
+    }
+  }
+  &__online {
+    color: $success-400;
+  }
+  &__period {
+    display: flex;
+    background: $theme-black;
+    border-radius: 10px;
+    padding: 4px;
+  }
+  button {
+    border: none;
+    background: none;
+    color: $gray-300;
+    cursor: pointer;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 15px;
+  }
+  &__amount {
+    font: 500 38px/1.4 $font-mono;
+    margin-top: 20px;
+    span {
+      font-size: 20px;
+      color: $success-400;
+    }
+  }
+  &__chart {
+    display: flex;
+    gap: clamp(4px, 1vw, 20px);
+    padding: 0;
+    margin: 20px 0 0;
+    font: 500 13px/1 $font-mono;
+    li {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: end;
+      gap: 9px;
+      height: 210px;
+    }
+    div {
+      width: min(100%, 52px);
+      background: linear-gradient($primary-400, $primary-700);
+      border-radius: 5px 5px 0 0;
+    }
+    li:last-child div {
+      background: linear-gradient($success-400, $success-700);
+    }
+    span:last-child {
+      color: $gray-400;
+    }
+  }
+  @media (max-width: $breakpoint-tablet) {
+    &__layout {
+      grid-template-columns: 100%;
+      margin-top: 24px;
+      gap: 24px;
+    }
+    nav {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+    nav a {
+      padding: 9px 12px;
+    }
+  }
+  @media (max-width: $breakpoint-mobile) {
+    padding: 0 14px 32px;
+    font-size: 15px;
+    header {
+      padding: 14px 0;
+    }
+    &__brand {
+      font-size: 19px;
+      gap: 6px;
+      img {
+        width: 32px;
+      }
+    }
+    h1 {
+      font-size: 30px;
+    }
+    h2 {
+      font-size: 20px;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    nav a {
+      padding: 8px;
+    }
+    &__panel {
+      padding: 16px;
+    }
+    &__columns {
+      grid-template-columns: 100%;
+      gap: 16px;
+    }
+    &__chart {
+      gap: 3px;
+      font-size: 10px;
+    }
+    &__chart li {
+      height: 175px;
+    }
+    &__row {
+      gap: 6px;
+    }
+  }
+}

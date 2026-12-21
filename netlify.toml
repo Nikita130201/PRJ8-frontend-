@@ -1,0 +1,5 @@
+[context.deploy-preview]
+  command = "npm run build && mkdir -p dist/dashboard && cp dist/index.html dist/dashboard/index.html"
+
+[context.deploy-preview.environment]
+  VITE_DASHBOARD_PREVIEW = "true"
