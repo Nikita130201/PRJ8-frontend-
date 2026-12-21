@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { DashboardAccess } from './components/Login/Login';
+import { DashboardAccess, LandingSession } from './components/Login/Login';
 import App from './App.jsx';
 import './styles/global.scss';
 
@@ -19,7 +19,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         </DashboardAccess>
       </React.Suspense>
     ) : (
-      <App />
+      <LandingSession>
+        <App />
+      </LandingSession>
     )}
   </React.StrictMode>,
 );

@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import logo from '../../assets/landing/logo.svg';
 import './Login.scss';
 
 const endpoint = '/.netlify/functions/session';
 const dashboardUrl = '/dashboard/';
+const enabled = import.meta.env.DEV || import.meta.env.VITE_DASHBOARD_PREVIEW === 'true';
+const externalUrl = import.meta.env.VITE_LOGIN_URL;
+const SessionContext = createContext(null);
 
-async function session(method = 'GET', credentials) {
-  const response = await fetch(endpoint, {
+async function session(method = 'GET', credentials, url = endpoint) {
+  const response = await fetch(url, {
     method,
     cache: 'no-store',
     headers: { 'Content-Type': 'application/json' },
@@ -85,8 +88,10 @@ function LoginForm({ onClose, onSuccess }) {
 export function Login({ short = false }) {
   const dialog = useRef(null);
   const [open, setOpen] = useState(false);
-  const enabled = import.meta.env.DEV || import.meta.env.VITE_DASHBOARD_PREVIEW === 'true';
-  const externalUrl = import.meta.env.VITE_LOGIN_URL;
+  const current = useContext(SessionContext);
+  useEffect(() => {
+    if (current) setOpen(false);
+  }, [current]);
   const label = short ? 'Войти' : 'Войти в личный кабинет';
   const className = 'action action--outline';
   if (!enabled || externalUrl)
@@ -95,12 +100,20 @@ export function Login({ short = false }) {
         {label}
       </a>
     );
-  async function enter() {
-    const current = await session().catch(() => null);
-    if (current) {
-      window.location.assign(dashboardUrl);
-      return;
-    }
+  if (current === undefined)
+    return (
+      <button className={className} disabled aria-label="Проверяем вход">
+        …
+      </button>
+    );
+  if (current)
+    return (
+      <a className={className} href={dashboardUrl}>
+        {short ? 'Профиль' : 'Личный кабинет'}
+      </a>
+    );
+
+  function enter() {
     setOpen(true);
     dialog.current.showModal();
   }
@@ -119,7 +132,10 @@ export function Login({ short = false }) {
           {open && (
             <LoginForm
               onClose={() => dialog.current.close()}
-              onSuccess={() => window.location.assign(dashboardUrl)}
+              onSuccess={() => {
+                dialog.current.close();
+                window.location.assign(dashboardUrl);
+              }}
             />
           )}
         </dialog>,
@@ -129,20 +145,22 @@ export function Login({ short = false }) {
   );
 }
 
-export function DashboardAccess({ children }) {
+function useSession(url) {
   const [current, setCurrent] = useState(undefined);
   const [error, setError] = useState('');
   useEffect(() => {
-    let active = true;
+    if (!url) return;
+    let latest = 0;
     async function check() {
+      const request = ++latest;
       try {
-        const data = await session();
-        if (active) {
+        const data = await session('GET', undefined, url);
+        if (request === latest) {
           setCurrent(data);
           setError('');
         }
       } catch {
-        if (active) {
+        if (request === latest) {
           setCurrent(null);
           setError('Не удалось проверить вход. Обновите страницу.');
         }
@@ -155,16 +173,26 @@ export function DashboardAccess({ children }) {
     window.addEventListener('pageshow', restore);
     window.addEventListener('focus', check);
     return () => {
-      active = false;
+      latest++;
       window.removeEventListener('pageshow', restore);
       window.removeEventListener('focus', check);
     };
-  }, []);
+  }, [url]);
   useEffect(() => {
     if (!current) return;
     const timer = setTimeout(() => setCurrent(null), current.expires - Date.now());
     return () => clearTimeout(timer);
   }, [current]);
+  return { current, error, setError };
+}
+
+export function LandingSession({ children }) {
+  const { current } = useSession(enabled && !externalUrl ? endpoint + '?status' : null);
+  return <SessionContext.Provider value={current}>{children}</SessionContext.Provider>;
+}
+
+export function DashboardAccess({ children }) {
+  const { current, error, setError } = useSession(endpoint);
   async function logout() {
     try {
       await session('DELETE');
