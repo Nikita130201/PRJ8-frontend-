@@ -6,3 +6,4 @@ tmp/
 src/assets/images/GeoMapSource/
 src/assets/images/GeoMap/*
 !src/assets/images/GeoMap/world.svg
+/server/demo-key.json

@@ -1,5 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { DashboardAccess } from './components/Login/Login';
 import App from './App.jsx';
 import './styles/global.scss';
 
@@ -13,7 +14,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     {Dashboard ? (
       <React.Suspense fallback="Загрузка кабинета…">
-        <Dashboard />
+        <DashboardAccess>
+          {(partner, onLogout) => <Dashboard partner={partner} onLogout={onLogout} />}
+        </DashboardAccess>
       </React.Suspense>
     ) : (
       <App />

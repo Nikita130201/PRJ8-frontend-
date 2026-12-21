@@ -1,0 +1,101 @@
+@use '../../styles/variables' as *;
+
+.login-page {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  align-content: center;
+  background: radial-gradient(ellipse at top, rgba($primary-500, 0.14), transparent 70%);
+}
+.login-dialog {
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 24px;
+  max-width: 100%;
+  &::backdrop {
+    background: rgba($theme-black, 0.82);
+    backdrop-filter: blur(16px);
+  }
+}
+.login {
+  box-sizing: border-box;
+  width: min(464px, calc(100vw - 32px));
+  padding: clamp(22px, 5vw, 40px);
+  border: 1px solid $primary-700;
+  border-radius: 24px;
+  color: white;
+  background: $theme-black;
+  font: 400 16px/1.5 $font-main;
+  &__top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: $primary-300;
+    font: 500 13px $font-mono;
+  }
+  img {
+    width: 40px;
+  }
+  button {
+    border: 0;
+    cursor: pointer;
+  }
+  &__top button {
+    background: none;
+    color: $gray-300;
+    font-size: 30px;
+    margin-left: auto;
+  }
+  h1 {
+    margin: 24px 0 6px;
+    font-size: 32px;
+    line-height: 1.15;
+  }
+  p {
+    color: $gray-300;
+    margin: 0 0 24px;
+  }
+  label {
+    display: grid;
+    gap: 8px;
+    font-weight: 500;
+    margin-top: 16px;
+  }
+  input {
+    min-width: 0;
+    background: $gray-900;
+    border: 1px solid $gray-700;
+    border-radius: 8px;
+    color: white;
+    font: inherit;
+    padding: 12px 16px;
+  }
+  input::placeholder {
+    color: $gray-500;
+  }
+  :focus-visible {
+    outline: 2px solid $primary-300;
+    outline-offset: 2px;
+  }
+  [role='alert'] {
+    color: $error-300;
+    margin: 16px 0 0;
+  }
+  &__submit {
+    width: 100%;
+    margin-top: 24px;
+    background: $primary-500;
+    color: white;
+    border-radius: 8px;
+    padding: 15px;
+    font-weight: 700;
+  }
+  &__submit:hover {
+    background: $primary-600;
+  }
+  &__submit:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+}
