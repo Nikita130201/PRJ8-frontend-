@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { demoPartner, sections } from '../../data/dashboard';
+import { sections } from '../../data/dashboard';
 import logo from '../../assets/landing/logo.svg';
 import './Dashboard.scss';
 
@@ -131,7 +131,7 @@ function Content({ section, partner }) {
   }
 }
 
-export default function Dashboard() {
+export default function Dashboard({ partner, onLogout }) {
   const [section, setSection] = useState(currentSection);
   useEffect(() => {
     function navigate() {
@@ -151,7 +151,12 @@ export default function Dashboard() {
           <img src={logo} alt="" />
           RU.Vider.Biz
         </a>
-        <a href="/">На сайт ↗</a>
+        <div className="dashboard__line">
+          <a href="/">На сайт ↗</a>
+          <button type="button" onClick={onLogout}>
+            Выйти
+          </button>
+        </div>
       </header>
       <div className="dashboard__layout">
         <nav aria-label="Кабинет партнёра">
@@ -170,7 +175,7 @@ export default function Dashboard() {
             <h1>{section.title}</h1>
             <span className="dashboard__demo">Демо · Тестовые данные</span>
           </div>
-          <Content section={section.id} partner={demoPartner} />
+          <Content section={section.id} partner={partner} />
         </main>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { Login } from '../Login/Login';
 import { useRef, useState } from 'react';
 import data from '../../data/landing.json';
 import logo from '../../assets/landing/logo.svg';
@@ -17,21 +18,6 @@ function Logo() {
       <span>
         RU.Vider.<b>Biz</b>
       </span>
-    </a>
-  );
-}
-function Login({ short = false }) {
-  const url =
-    import.meta.env.VITE_DASHBOARD_PREVIEW === 'true'
-      ? '/dashboard/'
-      : import.meta.env.VITE_LOGIN_URL || (import.meta.env.DEV ? '/dashboard' : null);
-  return (
-    <a
-      className="action action--outline"
-      href={url || '#contacts'}
-      title={url ? undefined : 'По вопросам входа обратитесь к менеджеру'}
-    >
-      {short ? 'Войти' : 'Войти в личный кабинет'}
     </a>
   );
 }
