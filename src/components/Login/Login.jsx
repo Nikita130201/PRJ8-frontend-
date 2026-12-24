@@ -1,3 +1,4 @@
+import { demoRequest, adminDemo, dashboardStorage } from '../../demo/request';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import logo from '../../assets/landing/logo.svg';
@@ -10,7 +11,7 @@ const externalUrl = import.meta.env.VITE_LOGIN_URL;
 const SessionContext = createContext(null);
 
 async function session(method = 'GET', credentials, url = endpoint) {
-  const response = await fetch(url, {
+  const response = await demoRequest(url, {
     method,
     cache: 'no-store',
     headers: { 'Content-Type': 'application/json' },
@@ -54,8 +55,12 @@ function LoginForm({ onClose, onSuccess }) {
           ×
         </button>
       </div>
-      <h1>Вход в кабинет</h1>
-      <p>Логин и пароль выдаёт менеджер Vider.</p>
+      <h1>{adminDemo ? 'Демо админки' : 'Вход в кабинет'}</h1>
+      <p>
+        {adminDemo
+          ? 'Только вымышленные данные. Тестовые записи доступны в этой вкладке до её закрытия.'
+          : 'Логин и пароль выдаёт менеджер Vider.'}
+      </p>
       <label>
         Логин
         <input
@@ -197,11 +202,11 @@ export function DashboardAccess({ children }) {
     try {
       await session('DELETE');
       try {
-        sessionStorage.removeItem('vider-demo-v1');
+        sessionStorage.removeItem(dashboardStorage);
       } catch {
         // Storage may be disabled.
       }
-      window.location.replace('/');
+      window.location.replace(adminDemo ? '/admin/' : '/');
     } catch {
       setError('Не удалось выйти. Попробуйте ещё раз.');
     }
@@ -220,7 +225,7 @@ export function DashboardAccess({ children }) {
   return (
     <>
       {error && <p role="alert">{error}</p>}
-      {children(current.partner, logout, current.expires)}
+      {children(current.partner, logout, current.expires, current.admin)}
     </>
   );
 }

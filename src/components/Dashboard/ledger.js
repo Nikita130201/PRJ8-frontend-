@@ -40,6 +40,7 @@ export function createLedger(devices, start, today, withdrawals) {
       });
     const credit = { day, lines, amount: lines.reduce((sum, line) => sum + line.amount, 0) };
     credits.push(credit);
+    if (!devices.length) continue;
     transactions.push(credit);
     if (day.endsWith('-15')) transactions.push({ day, amount: -25000 });
   }

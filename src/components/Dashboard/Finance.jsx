@@ -79,6 +79,7 @@ function Withdrawal({ balance, onClose, onSubmit }) {
 function History({ transactions, today, show }) {
   const months = [...new Set(transactions.map((item) => item.day.slice(0, 7)))];
   const [month, setMonth] = useState(months[0]);
+  if (!transactions.length) return <p id="history">Операций пока нет.</p>;
   return (
     <div id="history" className="finance__history">
       <label>
