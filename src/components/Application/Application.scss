@@ -164,3 +164,48 @@
     }
   }
 }
+.application {
+  &__review {
+    width: min(540px, calc(100% - 24px));
+    max-height: 90dvh;
+    overflow-wrap: anywhere;
+    border-radius: 20px;
+    border: 1px solid $primary-700;
+    background: #101627;
+    color: white;
+    padding: clamp(16px, 4vw, 32px);
+    font-size: 16px;
+    &::backdrop {
+      background: rgba($theme-black, 0.85);
+      backdrop-filter: blur(8px);
+    }
+    p,
+    label {
+      padding-block: 8px;
+      color: $gray-300;
+    }
+    label {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .action {
+      width: 100%;
+      margin-top: 12px;
+    }
+    pre {
+      padding: 12px;
+      background: $gray-900;
+      border-radius: 10px;
+    }
+  }
+  &__document {
+    display: block;
+    padding: 8px 0;
+    color: $primary-200;
+    text-decoration: underline;
+  }
+  &__submit .action {
+    flex: none;
+  }
+}

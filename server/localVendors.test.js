@@ -155,3 +155,35 @@ test('editing preserves identity and private notes, blocking revokes access unti
   assert.equal((await (await change('unblock')).json()).vendor.blocked, false);
   assert.equal((await login(fields.login)).status, 200);
 });
+
+test('personal settings isolate accounts, update payouts and revoke sessions', async () => {
+  const handle = createLocalDemo();
+  const login = async (password) => handle(request('', { login: 'vendor001', password }));
+  const first = token(await login('vendor001'));
+  const second = token(await login('vendor001'));
+  const profile = (body, key = first) => handle(request('?profile', body, key));
+  const info = await (await profile()).json();
+  assert.equal(info.sessions.length, 2);
+  assert.ok(!JSON.stringify(info).includes(second.split('=')[1]));
+  const wallet = { network: 'TRC20', address: 'T' + 'a'.repeat(33) };
+  assert.equal(
+    (await profile({ action: 'wallet', wallet: { ...wallet, network: 'ERC20' } })).status,
+    400,
+  );
+  assert.deepEqual((await (await profile({ action: 'wallet', wallet })).json()).wallet, wallet);
+  const updated = { network: 'ERC20', address: '0x' + 'b'.repeat(40) };
+  await profile({ action: 'wallet', wallet: updated });
+  await profile({ action: 'revoke', id: info.sessions.find((s) => !s.current).id });
+  assert.equal((await profile(undefined, second)).status, 403);
+  const third = token(await login('vendor001'));
+  const change = { action: 'password', old: 'vendor001', next: 'testPassword42' };
+  assert.equal((await profile({ ...change, old: 'wrong' })).status, 400);
+  assert.equal((await profile(change)).status, 200);
+  assert.equal((await profile(undefined, third)).status, 403);
+  assert.equal((await login('vendor001')).status, 401);
+  const next = token(await login(change.next));
+  assert.deepEqual((await (await profile(undefined, next)).json()).wallet, updated);
+  assert.equal((await profile({ action: 'revoke', id: 'others' })).status, 200);
+  assert.equal((await profile(undefined, next)).status, 403);
+  assert.equal((await profile(undefined, token(await handle(request('', admin))))).status, 403);
+});

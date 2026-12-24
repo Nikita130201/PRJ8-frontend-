@@ -1,0 +1,15 @@
+@use '../../styles/variables' as *;
+.settings {
+  overflow-wrap: anywhere;
+  h3 {
+    margin: 24px 0 0;
+    font-size: 18px;
+  }
+  small {
+    display: block;
+    color: $gray-400;
+  }
+  .dashboard__row button {
+    border: 1px solid $gray-700;
+  }
+}

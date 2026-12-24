@@ -1,3 +1,4 @@
+import { profile } from '../../demo/request';
 import { useEffect, useRef, useState } from 'react';
 import { dateLabel, money } from './ledger';
 import Modal from './Modal';
@@ -33,15 +34,52 @@ function Details({ entry, onClose }) {
 }
 
 function Withdrawal({ balance, onClose, onSubmit }) {
+  const [destination, setDestination] = useState(null);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    let active = true;
+    profile()
+      .then((data) => {
+        if (active) setDestination(data);
+      })
+      .catch(() => {
+        if (active) setError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [amount, setAmount] = useState('');
   const cents = Math.round(Number(amount.replace(',', '.')) * 100);
-  const valid = /^\d+([.,]\d{1,2})?$/.test(amount) && cents > 0 && cents <= balance;
+  const valid =
+    Boolean(destination?.wallet) &&
+    /^\d+([.,]\d{1,2})?$/.test(amount) &&
+    cents > 0 &&
+    cents <= balance;
   return (
     <Modal title="Запросить вывод" onClose={onClose}>
       <p>
         Доступно {money(balance)} USDT. Сумма спишется только с демобаланса. Реального перевода не
         будет.
       </p>
+      {error ? (
+        <p role="alert">Не удалось проверить реквизиты. Откройте настройки профиля.</p>
+      ) : !destination ? (
+        <p>Загружаем реквизиты…</p>
+      ) : destination.wallet ? (
+        <p className="finance__destination">
+          USDT · {destination.wallet.network}
+          <br />
+          {destination.wallet.address}
+        </p>
+      ) : (
+        <p>
+          Кошелёк не добавлен.{' '}
+          <a href="#settings" onClick={onClose}>
+            Добавить реквизиты
+          </a>
+        </p>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();

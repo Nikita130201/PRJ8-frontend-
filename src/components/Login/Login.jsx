@@ -1,4 +1,4 @@
-import { demoRequest, adminDemo, dashboardStorage } from '../../demo/request';
+import { demoRequest, tabDemo, dashboardStorage } from '../../demo/request';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import logo from '../../assets/landing/logo.svg';
@@ -55,9 +55,9 @@ function LoginForm({ onClose, onSuccess }) {
           ×
         </button>
       </div>
-      <h1>{adminDemo ? 'Демо админки' : 'Вход в кабинет'}</h1>
+      <h1>Вход в кабинет</h1>
       <p>
-        {adminDemo
+        {tabDemo
           ? 'Только вымышленные данные. Тестовые записи доступны в этой вкладке до её закрытия.'
           : 'Логин и пароль выдаёт менеджер Vider.'}
       </p>
@@ -206,7 +206,7 @@ export function DashboardAccess({ children }) {
       } catch {
         // Storage may be disabled.
       }
-      window.location.replace(adminDemo ? '/admin/' : '/');
+      window.location.replace('/');
     } catch {
       setError('Не удалось выйти. Попробуйте ещё раз.');
     }

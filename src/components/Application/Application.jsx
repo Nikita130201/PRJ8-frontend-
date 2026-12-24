@@ -1,12 +1,88 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Heading } from '../Landing/Landing';
 import { models } from '../../data/landing.json';
 import './Application.scss';
 
+const documents = [
+  { title: 'Политика конфиденциальности', url: import.meta.env.VITE_PRIVACY_URL },
+  { title: 'Правила компании', url: import.meta.env.VITE_RULES_URL },
+];
+function Review({ draft, close }) {
+  const ref = useRef(null);
+  const [opened, setOpened] = useState([]);
+  const [accepted, setAccepted] = useState(false);
+  const ready = documents.every((doc) => doc.url);
+  const reviewed = ready && documents.every((doc) => opened.includes(doc.title));
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog
+      className="application__review"
+      ref={ref}
+      aria-labelledby="review-title"
+      onCancel={close}
+    >
+      <h3 id="review-title">Перед отправкой заявки</h3>
+      <pre>{draft}</pre>
+      {documents.map((doc) =>
+        doc.url ? (
+          <a
+            className="application__document"
+            key={doc.title}
+            href={doc.url}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => setOpened((prev) => [...prev, doc.title])}
+          >
+            {doc.title} ↗
+          </a>
+        ) : (
+          <p key={doc.title}>{doc.title} — готовится к публикации.</p>
+        ),
+      )}
+      {!ready ? (
+        <p>Отправка станет доступна после публикации обоих документов. Заявка ещё не отправлена.</p>
+      ) : (
+        <>
+          <p>Откройте оба документа и ознакомьтесь с ними.</p>
+          <label>
+            <input
+              type="checkbox"
+              disabled={!reviewed}
+              checked={accepted}
+              onChange={(event) => setAccepted(event.target.checked)}
+            />
+            Я ознакомился с политикой конфиденциальности и принимаю правила компании.
+          </label>
+          {accepted && reviewed && (
+            <>
+              <p>Чтобы завершить подачу заявки, нажмите «Отправить» в Telegram.</p>
+              <a
+                className="action"
+                target="_blank"
+                rel="noreferrer"
+                href={'https://t.me/vider_biz?text=' + encodeURIComponent(draft)}
+              >
+                Открыть Telegram
+              </a>
+            </>
+          )}
+        </>
+      )}
+      <button type="button" className="action action--outline" onClick={close}>
+        Вернуться к заявке
+      </button>
+    </dialog>
+  );
+}
+
 export default function Application({ model, select }) {
   const [draft, setDraft] = useState('');
   useEffect(() => setDraft(''), [model]);
-  const privacyUrl = import.meta.env.VITE_PRIVACY_URL;
+
   function prepare(event) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -76,40 +152,17 @@ export default function Application({ model, select }) {
           />
         </label>
         <div className="application__submit">
-          <label>
-            <input type="checkbox" required />
-            {privacyUrl ? (
-              <span>
-                Согласен с{' '}
-                <a href={privacyUrl} target="_blank" rel="noreferrer">
-                  <u>политикой конфиденциальности</u>
-                </a>
-              </span>
-            ) : (
-              <span>
-                Согласен с <span>политикой конфиденциальности</span>
-              </span>
-            )}
-          </label>
+          <span>
+            {documents.every((doc) => doc.url)
+              ? 'Сначала ознакомьтесь с политикой и правилами компании.'
+              : 'Документы готовятся. Пока доступен только предпросмотр заявки.'}
+          </span>
           <button className="action" type="submit">
-            Отправить заявку
+            Проверить заявку
           </button>
         </div>
-        {draft && (
-          <div role="status">
-            Заявка ещё не отправлена. Проверьте текст и нажмите «Отправить» в Telegram.
-            <pre>{draft}</pre>
-            <a
-              className="action"
-              target="_blank"
-              rel="noreferrer"
-              href={'https://t.me/vider_biz?text=' + encodeURIComponent(draft)}
-            >
-              Открыть Telegram
-            </a>
-          </div>
-        )}
       </form>
+      {draft && <Review draft={draft} close={() => setDraft('')} />}
     </section>
   );
 }

@@ -52,3 +52,13 @@ export function createLedger(devices, start, today, withdrawals) {
     balance: transactions.reduce((sum, item) => sum + item.amount, 0),
   };
 }
+
+export function deviceHistory(credits, id, downtime) {
+  return credits
+    .flatMap(({ day, lines }) => {
+      const line = lines.find((item) => item.id === id);
+      if (!line || (downtime && !line.downtime)) return [];
+      return [{ day, value: downtime ? line.downtime : line.amount }];
+    })
+    .reverse();
+}

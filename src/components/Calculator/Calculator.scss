@@ -358,3 +358,9 @@
     }
   }
 }
+
+.calculator .calculator__note {
+  padding-top: 16px;
+  font: 400 16px/1.5 $font-main;
+  color: $gray-300;
+}

@@ -71,3 +71,20 @@
     }
   }
 }
+.devices__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  button {
+    background: $gray-900;
+    color: $primary-200;
+    border: 1px solid $gray-800;
+  }
+}
+.devices__history {
+  max-height: 55dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-right: 8px;
+}

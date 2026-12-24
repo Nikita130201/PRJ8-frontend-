@@ -1,5 +1,11 @@
 @use '../../styles/variables' as *;
 
+// Sticky navigation needs the document as its scroll container.
+html:has(.dashboard),
+body:has(.dashboard),
+#root:has(.dashboard) {
+  overflow-x: clip;
+}
 .dashboard {
   max-width: 1440px;
   margin: auto;
@@ -33,6 +39,11 @@
     margin-top: 40px;
   }
   nav {
+    position: sticky;
+    top: 20px;
+    z-index: 2;
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -220,8 +231,20 @@
       gap: 24px;
     }
     nav {
+      top: 0;
+      width: 100%;
+      background: $theme-black;
+      border-bottom: 1px solid $gray-800;
+      padding: 8px 0;
       flex-direction: row;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow: auto;
+      a {
+        flex: none;
+      }
+      strong {
+        display: none;
+      }
     }
     nav a {
       padding: 9px 12px;
@@ -246,10 +269,7 @@
     h2 {
       font-size: 20px;
     }
-    nav {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-    }
+
     nav a {
       padding: 8px;
     }
