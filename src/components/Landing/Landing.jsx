@@ -72,7 +72,7 @@ export function Hero() {
         <h1>
           Доход от <span>$1500/мес</span>
           <br />
-          за 32-канальное устройство. РФ.
+          за среднее устройство. РФ.
         </h1>
         <p>{data.intro}</p>
         <div className="actions">
