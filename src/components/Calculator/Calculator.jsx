@@ -164,6 +164,9 @@ export default function Calculator({ model, select }) {
         </div>
         <Forecast model={model} daily={daily} days={days} />
       </div>
+      <p className="calculator__note">
+        * Калькулятор показывает возможный доход. Указанная сумма не гарантирована.
+      </p>
     </section>
   );
 }

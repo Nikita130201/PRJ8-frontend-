@@ -1,3 +1,4 @@
+import Settings from './Settings';
 import { lazy, useEffect, useState } from 'react';
 import { sections } from '../../data/dashboard';
 import logo from '../../assets/landing/logo.svg';
@@ -9,9 +10,11 @@ import { createLedger, shiftDay } from './ledger';
 import { useDemo, useToday } from './useDemo';
 
 const Vendors = lazy(() => import('../Vendors/Vendors'));
+const ApiVendors = import.meta.env.DEV ? lazy(() => import('../Vendors/ApiVendors')) : null;
 const adminSections = [
   { id: 'overview', title: 'Сводка' },
   { id: 'vendors', title: 'Вендоры' },
+  ...(ApiVendors ? [{ id: 'api', title: 'Вендоры API' }] : []),
   { id: 'archive', title: 'Архив' },
   { id: 'audit', title: 'Журнал действий' },
 ];
@@ -32,16 +35,12 @@ function Profile({ partner, settings = false }) {
         <span>Номер партнёра</span>
         <strong>{partner.id}</strong>
       </div>
-      {settings ? (
-        <p>Редактирование недоступно в демоверсии.</p>
-      ) : (
-        <a href="#settings">Настройки профиля →</a>
-      )}
+      {!settings && <a href="#settings">Настройки профиля →</a>}
     </section>
   );
 }
 
-function Content({ section, partner, sessionId }) {
+function Content({ section, partner, sessionId, logout }) {
   const { demo, append } = useDemo(sessionId);
   const today = useToday();
   const devices = partner.devices.map((device) => ({
@@ -50,7 +49,13 @@ function Content({ section, partner, sessionId }) {
   }));
   const ledger = createLedger(devices, demo.start, today, demo.withdrawals);
   const equipment = (
-    <Devices devices={devices} requests={demo.requests} append={append} today={today} />
+    <Devices
+      credits={ledger.credits}
+      devices={devices}
+      requests={demo.requests}
+      append={append}
+      today={today}
+    />
   );
   const finance = <Finance ledger={ledger} today={today} append={append} />;
   switch (section) {
@@ -76,7 +81,12 @@ function Content({ section, partner, sessionId }) {
     case 'support':
       return <Support messages={demo.messages} append={append} />;
     case 'settings':
-      return <Profile partner={partner} settings />;
+      return (
+        <>
+          <Profile partner={partner} settings />
+          <Settings logout={logout} />
+        </>
+      );
   }
 }
 
@@ -126,12 +136,22 @@ export default function Dashboard({ partner, onLogout, sessionId, admin }) {
         <main>
           <div className="dashboard__line">
             <h1>{section.title}</h1>
-            <span className="dashboard__demo">Демо · Тестовые данные</span>
+            <span className="dashboard__demo">
+              {section.id === 'api' ? 'VPN · Только чтение' : 'Демо · Тестовые данные'}
+            </span>
           </div>
-          {isAdmin ? (
+          {section.id === 'api' ? (
+            <ApiVendors key={sessionId} />
+          ) : isAdmin ? (
             <Vendors key={sessionId + section.id} view={section.id} filter={hash.split('/')[1]} />
           ) : (
-            <Content key={sessionId} sessionId={sessionId} section={section.id} partner={partner} />
+            <Content
+              logout={onLogout}
+              key={sessionId}
+              sessionId={sessionId}
+              section={section.id}
+              partner={partner}
+            />
           )}
         </main>
       </div>

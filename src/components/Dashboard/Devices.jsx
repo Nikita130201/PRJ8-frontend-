@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { equipmentFields } from '../../data/dashboard';
-import { dateLabel } from './ledger';
+import { dateLabel, money, deviceHistory } from './ledger';
 import Modal from './Modal';
 import './Devices.scss';
 
@@ -69,7 +69,37 @@ function Connection({ onClose, onSubmit }) {
   );
 }
 
-export default function Devices({ devices, requests, today, append }) {
+function DeviceHistory({ selection, credits, close }) {
+  const { id, downtime } = selection;
+  const rows = deviceHistory(credits, id, downtime);
+  const total = rows.reduce((sum, row) => sum + row.value, 0);
+  const format = (value) => (downtime ? value + ' ч' : money(value) + ' USDT');
+  return (
+    <Modal title={(downtime ? 'Простои' : 'Начисления') + ' · ' + id} onClose={close}>
+      {!rows.length ? (
+        <p>Нет записей за доступный период.</p>
+      ) : (
+        <>
+          <p>
+            Демо · {dateLabel(credits[0].day)} — {dateLabel(credits.at(-1).day)}. Всего{' '}
+            {format(total)}
+          </p>
+          <div className="devices__history">
+            {rows.map((row) => (
+              <div key={row.day} className="dashboard__row">
+                <time dateTime={row.day}>{dateLabel(row.day, { dateStyle: 'long' })}</time>
+                <strong>{format(row.value)}</strong>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </Modal>
+  );
+}
+
+export default function Devices({ devices, requests, today, append, credits }) {
+  const [history, setHistory] = useState(null);
   const [open, setOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   function submit(data) {
@@ -102,21 +132,30 @@ export default function Devices({ devices, requests, today, append }) {
         <span>Статус</span>
       </div>
       {devices.map((d) => (
-        <div className="devices__grid" key={d.id}>
-          <div>
-            <strong>{d.id}</strong>
-            <small>
-              {d.type} · {d.maker}
-            </small>
+        <div key={d.id}>
+          <div className="devices__grid">
+            <div>
+              <strong>{d.id}</strong>
+              <small>
+                {d.type} · {d.maker}
+              </small>
+            </div>
+            <span data-label="Каналы">{d.channels}</span>
+            <span data-label="Ставка в день">{d.rate} USDT</span>
+            <span data-label="Подключено">{dateLabel(d.connected, { dateStyle: 'short' })}</span>
+            <span className={d.online ? 'dashboard__online' : 'devices__offline'}>
+              {d.online ? 'В сети' : 'Не в сети'}
+            </span>
           </div>
-          <span data-label="Каналы">{d.channels}</span>
-          <span data-label="Ставка в день">{d.rate} USDT</span>
-          <span data-label="Подключено">{dateLabel(d.connected, { dateStyle: 'short' })}</span>
-          <span className={d.online ? 'dashboard__online' : 'devices__offline'}>
-            {d.online ? 'В сети' : 'Не в сети'}
-          </span>
+          <div className="devices__actions">
+            <button onClick={() => setHistory({ id: d.id, downtime: false })}>Начисления</button>
+            <button onClick={() => setHistory({ id: d.id, downtime: true })}>Простои</button>
+          </div>
         </div>
       ))}
+      {history && (
+        <DeviceHistory credits={credits} selection={history} close={() => setHistory(null)} />
+      )}
       {submitted && <p role="status">Демозаявка сохранена в этой вкладке.</p>}
       {requests.length > 0 && (
         <div className="devices__requests">
