@@ -1,3 +1,4 @@
+import { dashboardStorage } from '../../demo/request';
 import { useEffect, useState } from 'react';
 import { localDay } from './ledger';
 
@@ -19,7 +20,7 @@ export function useToday() {
 export function useDemo(sessionId) {
   const [demo, setDemo] = useState(() => {
     try {
-      const cached = JSON.parse(sessionStorage.getItem('vider-demo-v1'));
+      const cached = JSON.parse(sessionStorage.getItem(dashboardStorage));
       if (cached?.sessionId === sessionId) return cached;
     } catch {
       /* Storage may be disabled. */
@@ -28,7 +29,7 @@ export function useDemo(sessionId) {
   });
   useEffect(() => {
     try {
-      sessionStorage.setItem('vider-demo-v1', JSON.stringify(demo));
+      sessionStorage.setItem(dashboardStorage, JSON.stringify(demo));
     } catch {
       /* Keep the current view usable in memory. */
     }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, useEffect, useState } from 'react';
 import { sections } from '../../data/dashboard';
 import logo from '../../assets/landing/logo.svg';
 import './Dashboard.scss';
@@ -8,8 +8,16 @@ import Support from './Support';
 import { createLedger, shiftDay } from './ledger';
 import { useDemo, useToday } from './useDemo';
 
-function currentSection() {
-  return sections.find(({ id }) => id === window.location.hash.slice(1)) ?? sections[0];
+const Vendors = lazy(() => import('../Vendors/Vendors'));
+const adminSections = [
+  { id: 'overview', title: 'Сводка' },
+  { id: 'vendors', title: 'Вендоры' },
+  { id: 'archive', title: 'Архив' },
+  { id: 'audit', title: 'Журнал действий' },
+];
+
+function currentSection(items, hash) {
+  return items.find(({ id }) => id === hash.slice(1).split('/')[0]) ?? items[0];
 }
 
 function Profile({ partner, settings = false }) {
@@ -72,11 +80,14 @@ function Content({ section, partner, sessionId }) {
   }
 }
 
-export default function Dashboard({ partner, onLogout, sessionId }) {
-  const [section, setSection] = useState(currentSection);
+export default function Dashboard({ partner, onLogout, sessionId, admin }) {
+  const isAdmin = Boolean(admin);
+  const items = isAdmin ? adminSections : sections;
+  const [hash, setHash] = useState(window.location.hash);
+  const section = currentSection(items, hash);
   useEffect(() => {
     function navigate() {
-      setSection(currentSection());
+      setHash(window.location.hash);
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
     window.addEventListener('hashchange', navigate);
@@ -100,8 +111,9 @@ export default function Dashboard({ partner, onLogout, sessionId }) {
         </div>
       </header>
       <div className="dashboard__layout">
-        <nav aria-label="Кабинет партнёра">
-          {sections.map((item) => (
+        <nav aria-label={isAdmin ? 'Панель администратора' : 'Кабинет партнёра'}>
+          {isAdmin && <strong className="dashboard__role">Администратор</strong>}
+          {items.map((item) => (
             <a
               key={item.id}
               aria-current={section.id === item.id ? 'page' : undefined}
@@ -116,7 +128,11 @@ export default function Dashboard({ partner, onLogout, sessionId }) {
             <h1>{section.title}</h1>
             <span className="dashboard__demo">Демо · Тестовые данные</span>
           </div>
-          <Content key={sessionId} sessionId={sessionId} section={section.id} partner={partner} />
+          {isAdmin ? (
+            <Vendors key={sessionId + section.id} view={section.id} filter={hash.split('/')[1]} />
+          ) : (
+            <Content key={sessionId} sessionId={sessionId} section={section.id} partner={partner} />
+          )}
         </main>
       </div>
     </div>

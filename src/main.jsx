@@ -6,7 +6,7 @@ import './styles/global.scss';
 
 const Dashboard =
   (import.meta.env.DEV || import.meta.env.VITE_DASHBOARD_PREVIEW === 'true') &&
-  /^\/dashboard\/?$/.test(window.location.pathname)
+  /^\/(dashboard|admin)\/?$/.test(window.location.pathname)
     ? React.lazy(() => import('./components/Dashboard/Dashboard'))
     : null;
 
@@ -15,8 +15,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     {Dashboard ? (
       <React.Suspense fallback="Загрузка кабинета…">
         <DashboardAccess>
-          {(partner, onLogout, sessionId) => (
-            <Dashboard sessionId={sessionId} partner={partner} onLogout={onLogout} />
+          {(partner, onLogout, sessionId, admin) => (
+            <Dashboard admin={admin} sessionId={sessionId} partner={partner} onLogout={onLogout} />
           )}
         </DashboardAccess>
       </React.Suspense>

@@ -1,8 +1,12 @@
+import { createLocalDemo } from './localVendors.js';
 import { randomBytes } from 'node:crypto';
 import { createSessionHandler } from './session.js';
 
 export function localSession(server) {
-  const session = createSessionHandler(randomBytes(32), false);
+  const session =
+    server.config.command === 'serve' && !server.config.isPreview
+      ? createLocalDemo()
+      : createSessionHandler(randomBytes(32), false);
   server.middlewares.use('/.netlify/functions/session', async (req, res, next) => {
     try {
       const response = await session(
